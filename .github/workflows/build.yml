@@ -11,7 +11,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Altes Projekt herunterladen
+      - name: Neues Projekt herunterladen
+        uses: actions/checkout@v4
+
+      - name: Android-Grundprojekt herunterladen
         uses: actions/checkout@v4
         with:
           repository: InlinerX/PianoFlow
@@ -26,11 +29,29 @@ jobs:
       - name: Gradle einrichten
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Neuen Kotlin-Code einsortieren
+        run: |
+          rm -rf PianoFlow/app/src/main/java/de/pianoflow
+
+          while IFS= read -r -d '' file; do
+            package_name=$(sed -n 's/^package //p' "$file" | head -n 1 | tr -d '\r')
+            if [ -z "$package_name" ]; then
+              echo "Paket fehlt in $file"
+              exit 1
+            fi
+            target="PianoFlow/app/src/main/java/${package_name//./\/}"
+            mkdir -p "$target"
+            cp "$file" "$target/"
+          done < <(find . -maxdepth 1 -type f -name '*.kt' ! -name '*Test.kt' -print0)
+
+          cp AndroidManifest.xml PianoFlow/app/src/main/AndroidManifest.xml
+          cp "build.gradle (1).kts" PianoFlow/app/build.gradle.kts
+
       - name: APK bauen
         run: gradle -p PianoFlow :app:assembleDebug
 
       - name: APK hochladen
         uses: actions/upload-artifact@v4
         with:
-          name: PianoFlow-APK
+          name: PianoFlow1-APK
           path: PianoFlow/app/build/outputs/apk/debug/*.apk
