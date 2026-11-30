@@ -2,17 +2,20 @@
 name: Build Android APK
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
-  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Code herunterladen
+      - name: Altes Projekt herunterladen
         uses: actions/checkout@v4
+        with:
+          repository: InlinerX/PianoFlow
+          path: PianoFlow
 
       - name: Java einrichten
         uses: actions/setup-java@v4
@@ -24,10 +27,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: APK bauen
-        run: gradle :app:assembleDebug
+        run: gradle -p PianoFlow :app:assembleDebug
 
       - name: APK hochladen
         uses: actions/upload-artifact@v4
         with:
-          name: PianoFlow1-APK
-          path: app/build/outputs/apk/debug/*.apk
+          name: PianoFlow-APK
+          path: PianoFlow/app/build/outputs/apk/debug/*.apk
