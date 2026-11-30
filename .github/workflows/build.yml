@@ -47,6 +47,17 @@ jobs:
           cp AndroidManifest.xml PianoFlow/app/src/main/AndroidManifest.xml
           cp "build.gradle (1).kts" PianoFlow/app/build.gradle.kts
 
+      - name: DisplayMode-Import ergänzen
+        run: |
+          for file in \
+            PianoFlow/app/src/main/java/de/pianoflow/ui/learn/LearnScreen.kt \
+            PianoFlow/app/src/main/java/de/pianoflow/ui/settings/SettingsScreen.kt \
+            PianoFlow/app/src/main/java/de/pianoflow/ui/song/SongScreen.kt
+          do
+            grep -q '^import de.pianoflow.data.DisplayMode$' "$file" || \
+              sed -i '/^package /a import de.pianoflow.data.DisplayMode' "$file"
+          done
+
       - name: APK bauen
         run: gradle -p PianoFlow :app:assembleDebug
 
